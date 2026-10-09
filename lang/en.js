@@ -11,6 +11,7 @@ module.exports = {
   required: "required",
   optional: "optional",
   generateRandomPassword: "Generate a random password",
+  encryptFiles: "End-to-end encryption (the server cannot read the files; no archive download or preview)",
   newUpload: "New upload",
   accessDenied: "Access denied!",
   login: "Login",

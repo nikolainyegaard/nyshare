@@ -60,7 +60,7 @@
                 file-icon(:file='file')
               td
                 div.pull-right.btn-group
-                  clipboard.btn.btn-sm.btn-default(:value='baseURI + file.url', @change='copied(file, $event)', :title='$root.lang.copyToClipboard')
+                  clipboard.btn.btn-sm.btn-default(:value='baseURI + file.url', @change='copied(file, $event)', :title='$root.lang.copyToClipboard', v-if="!file.metadata.encrypted")
                     a
                       icon(name="fa-copy")
                   a.btn.btn-sm.btn-default(:title="$root.lang.preview", @click.prevent.stop="preview=file", v-if="file.previewType")
@@ -83,10 +83,16 @@
   import Clipboard from './common/Clipboard.vue';
   import PreviewModal from './Download/PreviewModal.vue';
   import { humanFileSize } from './common/util';
+  import { deriveKeys, unhex, plainSize, decryptStream } from './common/crypto';
+  import { saveStream } from './Download/saveStream';
+
+  // CryptoKey must stay out of Vue's reactive proxy or WebCrypto rejects it
+  let aesKey = null;
 
   function getPreviewType(file, maxSize) {
     if(!file || !file.metadata) return false;
     if(file.metadata.retention === 'one-time') return false;
+    if(file.metadata.encrypted) return false;
     if(file.size > maxSize) return false;
     if(file.metadata.type && file.metadata.type.match(/^image\/.*/)) return 'image';
     else if(file.metadata.type && file.metadata.type.match(/(text\/|xml|json|javascript|x-sh)/)
@@ -119,7 +125,8 @@
 
     computed: {
       downloadsAvailable: function() {
-        if (!this.archiveToken) return false;
+        // archives would contain ciphertext
+        if (!this.archiveToken || this.files.some(f => f.metadata.encrypted)) return false;
         return this.files.filter(f => !f.downloaded || f.metadata.retention !== 'one-time').length > 0
       },
       previewFiles: function() {
@@ -133,6 +140,7 @@
           alert(this.$root.lang.oneTimeDownloadExpired);
           return;
         }
+        if(file.metadata.encrypted) return this.downloadEncrypted(file);
         const aEl = document.createElement('a');
         aEl.setAttribute('href', file.url);
         aEl.setAttribute('download', file.metadata.name);
@@ -141,6 +149,23 @@
         aEl.click();
         document.body.removeChild(aEl);
         file.downloaded = true;
+      },
+
+      // Single streaming fetch on purpose: one-time files are deleted when
+      // the first response finishes, so Range requests would lose them.
+      async downloadEncrypted(file) {
+        if (file.downloading) return;
+        file.downloading = true;
+        try {
+          const res = await fetch(file.url);
+          if (!res.ok) throw new Error(`${ res.status } ${ res.statusText }`);
+          const sink = await saveStream(this.baseURI, file.metadata.name, file.size);
+          await decryptStream(aesKey, unhex(file.metadata.iv), res.body, sink);
+          file.downloaded = true;
+        } catch (e) {
+          this.error = e.message || String(e);
+        }
+        file.downloading = false;
       },
 
       downloadAll(format) {
@@ -172,42 +197,43 @@
 
       isFinite: Number.isFinite,
 
-      fetchBucket() {
-        const xhr = new XMLHttpRequest();
-        xhr.open('GET', this.sid + '.json');
-        if(this.password) {
-          xhr.setRequestHeader('x-download-pass', this.password);
+      // Sends the token derived from the password. Shares uploaded before
+      // end-to-end support stored a hash of the raw password, so a 401 is
+      // retried once with the password itself.
+      async fetchBucket() {
+        let tries = [''];
+        if (this.password) {
+          const { key, authToken } = await deriveKeys(this.password, this.sid);
+          aesKey = key;
+          tries = [authToken, this.password];
         }
-        xhr.onload = () => {
-          if (xhr.status === 200) {
-            try {
-              const data = JSON.parse(xhr.responseText);
-              this.config = data.config;
-              this.archiveToken = data.archiveToken || '';
-              this.files = data.items.map(f => {
-                return Object.assign(f, {
-                  downloaded: false,
-                  previewType: getPreviewType(f, this.config.maxPreviewSize)
-                });
-              });
-              this.loading = false;
-              this.needsPassword = false;
-            }
-            catch (e) {
-              this.error = e.toString();
-            }
-          } else if (xhr.status === 401) {
-            if(this.needsPassword) {
-              this.passwordWrong = true;
-            } else {
-              this.needsPassword = true;
-            }
-            this.loading = false;
-          } else {
-            this.error = `${ xhr.status } ${ xhr.statusText }: ${ xhr.responseText }`;
-          }
-        };
-        xhr.send();
+        for (const pass of tries) {
+          const status = await this.request(pass);
+          if (status !== 401) return;
+        }
+        if (this.needsPassword) this.passwordWrong = true;
+        else this.needsPassword = true;
+        this.loading = false;
+      },
+
+      async request(pass) {
+        const res = await fetch(this.sid + '.json', { headers: pass ? { 'x-download-pass': pass } : {} });
+        if (res.status === 200) {
+          const data = await res.json();
+          this.config = data.config;
+          this.archiveToken = data.archiveToken || '';
+          this.files = data.items.map(f => Object.assign(f, {
+            size: f.metadata.encrypted ? plainSize(f.size) : f.size,
+            downloaded: false,
+            downloading: false,
+            previewType: getPreviewType(f, this.config.maxPreviewSize)
+          }));
+          this.loading = false;
+          this.needsPassword = false;
+        } else if (res.status !== 401) {
+          this.error = `${ res.status } ${ res.statusText }: ${ await res.text() }`;
+        }
+        return res.status;
       },
     },
 

@@ -22,6 +22,18 @@ The per-share download history in the admin share modal is not stored separately
 
 The audit log (`.audit.jsonl`, same mechanics via the shared `lib/jsonlLog.js` factory) is deliberately a separate file so bulk share traffic can never push security events out of the cap. Entries carry actor, client IP and user agent via the `audit(req, type, data)` helper in `lib/endpoints.js`; startup events (AUTH_RESET, credential generation) have no request and log without them. Settings changes log changed field names only, never values: the client secret and password must not land in the log. A new audit event type needs the `audit()` call, plus a text/icon entry (and optionally a tint class) in `Admin.vue`. The portable implementation guide is `admin-audit-logging.md` in the claude-files repo.
 
+## End-to-end encrypted shares
+
+Optional per share, toggled next to the password field. Everything happens in the browser (`app/src/common/crypto.js`); the backend has no encryption code and stores whatever bytes tus delivers.
+
+The password never reaches the server. PBKDF2 (600k iterations, SHA-256, salt = share id) yields 64 bytes: the first half is the AES-GCM key, the second half (hex) is sent where the password used to go and the server argon2-hashes it like any password. This applies to every new share, encrypted or not. Shares uploaded before this change stored a hash of the raw password, so the download page retries a 401 once with the raw password; that fallback can be removed once no such shares remain (retention caps them at 8 weeks).
+
+Files are encrypted in 5,000,000 byte chunks, each growing by the 16 byte GCM tag; nonce = 8 random bytes per file (`iv` in the metadata) + big-endian chunk index. Deterministic nonces make re-encrypting a chunk reproduce the same bytes, which is what lets a resumed tus upload ask for an arbitrary byte range. Stored sizes are therefore ciphertext sizes; the download page converts back.
+
+Downloads cannot be plain links: the page fetches the ciphertext in one streaming request (not Range requests, because one-time files are deleted when the first response finishes), decrypts chunk by chunk and hands the bytes to `public/assets/sw.js`, a service worker that answers a fake URL under `assets/sw/` with a streamed attachment response. The worker only needs scope over that fake URL, which the existing `/assets` static mount provides; it never controls the page. Chunks move over a MessageChannel with one `pull` per chunk, so a slow disk throttles the fetch instead of filling memory. Service workers require HTTPS or localhost.
+
+The server can only serve ciphertext, so archive download, preview and the copy-link button are hidden for encrypted shares, and admin downloads of such files yield ciphertext (the share carries an `e2e` badge). File names, sizes and comments stay plaintext.
+
 ## Visual design comes from the design bible
 
 The UI follows the archivists-instrument style from the private design-bible repo (`styles/archivists-instrument`), extracted from social-downloader. `public/assets/styles.css` opens with that style's token sheet copied in verbatim (only the font paths differ); never hardcode a color, radius, shadow, or duration that has a token there, and check the style folder's checklist.md before calling a UI change done. The JetBrains Mono woff2 files in `public/assets/fonts/` are copies of social-downloader's vendored fonts (OFL licensed, license file alongside). The login page keeps its multi-downloader-identical layout; only the surface styling changed.

@@ -30,7 +30,7 @@ nyshare/
 ├── lang/                 translation modules (en.js, de.js, fr.js, ...)
 ├── public/
 │   ├── app/              Vite build output (currently tracked; the Docker build regenerates it)
-│   ├── assets/           favicons, global styles.css, fonts/ (self-hosted JetBrains Mono)
+│   ├── assets/           favicons, global styles.css, fonts/ (self-hosted JetBrains Mono), sw.js (download sink for end-to-end encrypted files)
 │   ├── pug/              page shells: upload, download, admin, login, error + partials/
 │   └── robots.txt
 ├── app/                  frontend source (own package.json and lock file)
@@ -39,8 +39,8 @@ nyshare/
 │   │   ├── Upload.vue Download.vue Admin.vue   root page components
 │   │   ├── icons.js      oh-vue-icons registration
 │   │   ├── Upload/       Files.vue, Settings.vue, Vuex store modules
-│   │   ├── Download/     PreviewModal.vue
-│   │   └── common/       Clipboard, FileIcon, Modal, util.js
+│   │   ├── Download/     PreviewModal.vue, saveStream.js (page side of sw.js)
+│   │   └── common/       Clipboard, FileIcon, Modal, util.js, crypto.js (key derivation, chunked AES-GCM)
 │   └── vite.config.js
 ├── tests/                unit/, integration/, e2e/, smoke-admin.js (manual auth smoke test)
 ├── scripts/              upstream helper scripts (bundle, browserstack, traffic limit); unused
@@ -76,7 +76,7 @@ Mostly upstream, plus fork additions for the admin dashboard. All paths are rela
 | GET | `/lang.json` | Active locale strings |
 | POST/PATCH/HEAD | `/files/...` | tus upload protocol: create bucket, upload chunks, resume. `PATCH /files/:sid?lock=yes` locks a bucket. Guarded by `x-passwd` when `uploadPass` is set |
 | GET | `/:sid` | Download page |
-| GET | `/:sid.json` | Bucket metadata and file list; share password checked via the `x-download-pass` header |
+| GET | `/:sid.json` | Bucket metadata and file list; share password checked via the `x-download-pass` header (new uploads send a token derived from the password, see gotchas) |
 | GET | `/files/:sid++:key` | Download a single file; one-time files are removed afterwards |
 | GET | `/files/:sid++:token.zip` | Download all as ZIP |
 | GET | `/files/:sid++:token.tar.gz` | Download all as tar.gz |

@@ -35,6 +35,11 @@
               @keydown.space.prevent='generatePassword()'
             )
               icon(name="fa-key")
+        label.toggle(v-if="password")
+          input(type='checkbox', :checked='encrypt', :disabled='disabled', @change="$store.commit('upload/ENCRYPT', $event.target.checked)")
+          span.toggle-track
+            span.toggle-thumb
+          | {{ $root.lang.encryptFiles }}
 </template>
 
 <script>
@@ -67,6 +72,7 @@
       disabled: 'disabled',
       retention: state => state.upload.retention,
       password: state => state.upload.password,
+      encrypt: state => state.upload.encrypt,
     }),
 
     methods: {

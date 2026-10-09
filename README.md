@@ -9,7 +9,8 @@ Drop files on the page, get a short share link, send it. Files expire on a sched
 - Resumable uploads (tus.io), drag and drop, per-file comments and live upload speed
 - Short unambiguous share links (7 chars, no 0/o or 1/i/l lookalikes)
 - Retention from 1 hour to 8 weeks, plus one-time downloads
-- Optional password protection per share
+- Optional password protection per share; the password never leaves the browser, only a derived token does
+- Optional end-to-end encryption per share: files are encrypted in the browser before upload and decrypted in the browser after download, the server only ever holds ciphertext
 - Download all as zip or tar.gz; QR code, mailto and copy buttons for sharing
 - Admin dashboard at `/admin`: storage stats, active shares with uploader IPs and download counts, per-file and per-share delete and download, live activity feed
 - Audit log: logins, failed logins, logouts, settings changes and admin deletions recorded with client IP and user agent, shown on the admin page

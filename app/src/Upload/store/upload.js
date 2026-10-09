@@ -1,5 +1,6 @@
 import * as tus from "tus-js-client";
 import { humanFileSize } from '../../common/util';
+import { deriveKeys, randomIv, hex, encryptingReader, CIPHER_CHUNK } from '../../common/crypto';
 
 let onOnlineHandler = null;
 let onOnlineHandlerAttached = false;
@@ -36,6 +37,7 @@ export default {
   state: {
     retention: null,
     password: '',
+    encrypt: false,
     files: [],
     sid: getSid(),
     uploadURI: (window.PSITRANSFER_UPLOAD_PATH || '/') + 'files',
@@ -71,6 +73,10 @@ export default {
     },
     PASSWORD(state, pwd) {
       state.password = pwd;
+      if (!pwd) state.encrypt = false;
+    },
+    ENCRYPT(state, on) {
+      state.encrypt = on;
     },
     ADD_FILE(state, file) {
       state.files.splice(0, 0, file);
@@ -86,6 +92,7 @@ export default {
     },
     NEW_SESSION(state) {
       state.password = '';
+      state.encrypt = false;
       state.files.splice(0, state.files.length);
       state.sid = randomSid();
     },
@@ -124,9 +131,14 @@ export default {
       commit('REMOVE_FILE', file);
     },
 
-    upload({ commit, dispatch, state, rootState }) {
+    async upload({ commit, dispatch, state, rootState }) {
       commit('STATE', 'uploading', { root: true });
       commit('ERROR', '', { root: true });
+
+      // The password itself never leaves the device: the server gets a token
+      // derived from it, the AES key stays here. See common/crypto.js.
+      const { key, authToken } = state.password ? await deriveKeys(state.password, state.sid) : {};
+      const encrypt = state.encrypt && !!key;
 
       if (onOnlineHandler === null) {
         onOnlineHandler = function() {
@@ -147,22 +159,26 @@ export default {
         file._retryDelay = 500;
 
         const _File = file._File;
+        // keep the same iv across retries so resumed chunks match
+        if (encrypt && !file._iv) file._iv = randomIv();
         const startTusUpload = () => {
           new tus.Upload(_File, {
             uploadUrl: file._uploadUrl,
             metadata: {
               sid: state.sid,
               retention: state.retention,
-              password: state.password,
+              password: authToken || '',
               name: file.name,
               comment: file.comment,
-              type: file._File.type
+              type: file._File.type,
+              ...(encrypt && { encrypted: '1', iv: hex(file._iv) })
             },
             headers: {
               "x-passwd": rootState.config.uploadPass
             },
+            ...(encrypt && { fileReader: encryptingReader(key, file._iv) }),
             parallelUploads: 1,
-            chunkSize: 5000000,
+            chunkSize: encrypt ? CIPHER_CHUNK : 5000000,
             endpoint: state.uploadURI,
             storeFingerprintForResuming: false,
             retryDelays: null,

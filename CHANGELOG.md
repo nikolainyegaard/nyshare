@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Changed
+- The share password no longer leaves the browser; a token derived from it is sent and verified instead. Shares uploaded before this change still open with their password
 - Complete visual redesign of every page (upload, download, admin, login, error): dark monospace instrument-panel look with self-hosted JetBrains Mono, an ambient accent glow and a sticky translucent top bar
 - Admin dashboard rebuilt: ledger-style stat strip, shares as a dense aligned-column list (created, expiry, size, downloads, uploader IP) with a file detail modal instead of expandable table rows, activity feed rows tinted by event type, toggle switches in the Authentication section, and in-page confirmation dialogs instead of browser confirm prompts
 - Admin panels show loading placeholders until the first data arrives
@@ -18,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Styles written inside Vue components (the small-screen upload tweaks) now load in production; the build emitted them to a CSS file no page ever linked
 
 ### Added
+- End-to-end encryption, toggled next to the password field: files are encrypted in the browser before upload and decrypted in the browser after download, so the server only ever stores ciphertext. Archive download, preview and copy-link are hidden for encrypted shares and admin downloads of them return ciphertext (marked with an e2e badge)
 - Frontend bundle files carry a content hash in their name and cache for a year; styles.css and the favicons are cache-busted per deploy. UI changes now show up immediately even behind a caching CDN like Cloudflare
 - Download history in the admin share modal: every download and archive download of the share with file name, client IP, user agent and time, sourced from the activity log
 - Activity log records the client user agent for uploads, downloads and archive downloads; the uploader's user agent is stored in file metadata and shown when hovering the uploader IP in the share modal

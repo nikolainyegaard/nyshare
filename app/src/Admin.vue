@@ -71,6 +71,7 @@
               icon(name='fa-key')
             span.badge.badge-warn(v-if='share.partial') uploading
             span.badge.badge-purple(v-if='share.oneTime') one-time
+            span.badge.badge-purple(v-if='share.encrypted', title='End-to-end encrypted: downloads from here are ciphertext') e2e
           span.sl-cell(:title='formatDate(share.created)') {{ relTime(share.created) }}
           span.sl-cell(v-if='share.oneTime') on download
           span.sl-cell(v-else, :title='formatDate(share.expires)') {{ relTime(share.expires) }}
@@ -348,6 +349,7 @@
           expires: files.some(f => f.metadata.retention === 'one-time') ? null
             : Math.min(...files.map(f => +f.metadata.createdAt + (+f.metadata.retention * 1000))),
           password: files.some(f => f.metadata._password),
+          encrypted: files.some(f => f.metadata.encrypted),
           partial: files.some(f => f.isPartial),
           ip: (files.find(f => f.metadata.clientIp) || { metadata: {} }).metadata.clientIp || '',
           lastDownload: Math.max(0, ...files.map(f => +f.metadata.lastDownload || 0)),
