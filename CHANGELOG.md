@@ -29,6 +29,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `PSITRANSFER_TRUST_PROXY=uniquelocal` in docker-compose.yml so logs show real client IPs behind Caddy
 
 ### Changed
+- Runs on Node.js 26 (the Docker image is now based on node:26-alpine)
+- Frontend build moved to Vite 8, and uploads use tus-js-client 4
 - The share password no longer leaves the browser; a token derived from it is sent and verified instead. Shares uploaded before this change still open with their password
 - Complete visual redesign of every page (upload, download, admin, login, error): dark monospace instrument-panel look with self-hosted JetBrains Mono, an ambient accent glow and a sticky translucent top bar
 - Admin dashboard rebuilt: ledger-style stat strip, shares as a dense aligned-column list (created, expiry, size, downloads, uploader IP) with a file detail modal instead of expandable table rows, activity feed rows tinted by event type, toggle switches in the Authentication section, and in-page confirmation dialogs instead of browser confirm prompts
@@ -58,7 +60,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Error page still showed PsiTransfer branding and used FontAwesome icon classes that no longer exist, rendering blank icons
 
 ### Security
-- Dependencies updated to patched versions, including Express, axios, compression, body-parser, morgan and proxy-addr (IP spoofing behind a trusted proxy subnet)
+- Dependencies updated to patched versions, including Express, axios, compression, body-parser, morgan and proxy-addr (IP spoofing behind a trusted proxy subnet); no known vulnerabilities remain in either the server or the frontend build
 
 ## [0.1.2] - 2026-06-03
 

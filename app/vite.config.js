@@ -13,11 +13,11 @@ export default defineConfig({
     // Content-hashed file names for cache busting; the backend resolves the
     // real names from .vite/manifest.json when rendering the pug shells
     manifest: true,
-    rollupOptions: {
+    rolldownOptions: {
       input: {
-        upload: resolve(__dirname, 'src/upload.js'),
-        download: resolve(__dirname, 'src/download.js'),
-        admin: resolve(__dirname, 'src/admin.js'),
+        upload: resolve(import.meta.dirname, 'src/upload.js'),
+        download: resolve(import.meta.dirname, 'src/download.js'),
+        admin: resolve(import.meta.dirname, 'src/admin.js'),
       },
       output: {
         entryFileNames: '[name]-[hash].js',

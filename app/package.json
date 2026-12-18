@@ -13,13 +13,13 @@
     "@nuintun/qrcode": "^5.0.2",
     "drag-drop": "^7.2.0",
     "oh-vue-icons": "^1.0.0-rc3",
-    "tus-js-client": "^2.3.1",
+    "tus-js-client": "^4.3.1",
     "vue": "^3.5.0",
     "vuex": "^4.1.0"
   },
   "devDependencies": {
-    "@vitejs/plugin-vue": "^5.0.0",
+    "@vitejs/plugin-vue": "^6.1.2",
     "pug": "^3.0.3",
-    "vite": "^5.0.0"
+    "vite": "^8.4.4"
   }
 }

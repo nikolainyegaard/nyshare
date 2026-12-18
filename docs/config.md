@@ -31,7 +31,7 @@ data/
 
 ## Docker and GHCR
 
-**Image:** `ghcr.io/nikolainyegaard/nyshare`. **Base:** `node:24-alpine`. **Port:** 3000, internal only; Caddy terminates TLS.
+**Image:** `ghcr.io/nikolainyegaard/nyshare`. **Base:** `node:26-alpine`. **Port:** 3000, internal only; Caddy terminates TLS.
 
 Build steps (Dockerfile):
 - Copies source into `/app`

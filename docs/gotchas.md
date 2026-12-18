@@ -81,6 +81,14 @@ Vue 3 only treats `disabled` as a boolean attribute on form elements. On `<a>` t
 
 After changing `app/package.json`, run `cd app && npm install` to regenerate `app/package-lock.json` before building the Docker image; the Dockerfile uses `npm ci`.
 
+## archiver is ESM-only
+
+archiver 8 ships as an ES module with no CommonJS build, and the backend is CommonJS. `require('archiver')` works only because Node 22.12+ can `require()` an ES module that has no top-level await; if a future archiver adds one, the require throws at startup. Version 8 also dropped the `archiver('zip')` factory, so the code uses `new ZipArchive()`.
+
+## minimatch override
+
+`package.json` overrides `minimatch` to `latest`. archiver pulls it in through readdir-glob, which pins an older range with known DoS advisories. Only `archive.glob()` and `archive.directory()` reach that code and nyshare uses neither, so forcing the newer major is safe; readdir-glob only uses the `Minimatch` class, which the newer version still exports. npm only applies a changed override when it re-resolves the package: run `npm update minimatch` after touching it. Drop the override once readdir-glob catches up.
+
 ## Known constraints
 
 - "Download all as ZIP" does not support resuming

@@ -94,7 +94,7 @@ Full config options are in `config.js` and documented in `docs/configuration.md`
 
 ## Local development
 
-Requires Node.js 24+.
+Requires Node.js 26+.
 
 ```bash
 npm install && npm run dev

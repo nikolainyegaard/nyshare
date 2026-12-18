@@ -54,16 +54,16 @@ nyshare/
 
 | Layer | Choice | Rationale |
 |-------|--------|-----------|
-| Backend runtime | Node.js 24 | Required by upstream |
+| Backend runtime | Node.js 26 | Current LTS; the image and .nvmrc track it |
 | Backend framework | Express 5 | Upstream choice |
 | Server templates | Pug | Page shells rendered server-side; Vue mounts into them |
 | Frontend framework | Vue 3 | Upgraded from Vue 2 (EOL); Options API retained |
-| Frontend build | Vite | Replaced Webpack 5; faster dev server and simpler config |
+| Frontend build | Vite 8 (Rolldown) | Replaced Webpack 5; faster dev server and simpler config |
 | State management | Vuex 4 | Vuex 4 is backwards-compatible with Vuex 3 API |
 | Icons | oh-vue-icons | Drop-in Vue 3 replacement for vue-awesome; same `name` prop API |
 | File upload protocol | tus.io | Resumable uploads, built into upstream |
 | Password hashing | @node-rs/argon2 | Admin credentials and share passwords |
-| Container base | node:24-alpine | Small image; tzdata added for correct log timestamps |
+| Container base | node:26-alpine | Small image; tzdata added for correct log timestamps |
 | Visual design | archivists-instrument | From the private design-bible repo (`styles/archivists-instrument`); tokens and recipes live in `public/assets/styles.css` |
 
 ## Backend API

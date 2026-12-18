@@ -207,8 +207,8 @@ export default {
                 }
               }
               // Server responded with an error (4xx or 5xx) - no point retrying
-              else if (error && error.originalResponse && error.originalResponse._xhr &&
-                error.originalResponse._xhr.status >= 400) {
+              else if (error && error.originalResponse &&
+                error.originalResponse.getStatus() >= 400) {
                 const msg = jsonResMessage || error.message || error.toString();
                 commit('UPDATE_FILE', { file, data: { error: msg } });
                 if (state.files.every(f => f.error)) {
