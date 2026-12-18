@@ -29,7 +29,7 @@ nyshare/
 ├── plugins/              webhook plugins (file-uploaded, file-downloaded)
 ├── lang/                 translation modules (en.js, de.js, fr.js, ...)
 ├── public/
-│   ├── app/              Vite build output (currently tracked; the Docker build regenerates it)
+│   ├── app/              Vite build output (gitignored; the Docker build regenerates it)
 │   ├── assets/           favicons, global styles.css, fonts/ (self-hosted JetBrains Mono), sw.js (download sink for end-to-end encrypted files)
 │   ├── pug/              page shells: upload, download, admin, login, error + partials/
 │   └── robots.txt

@@ -83,5 +83,4 @@ After changing `app/package.json`, run `cd app && npm install` to regenerate `ap
 
 ## Known constraints
 
-- No end-to-end payload encryption (upstream limitation)
 - "Download all as ZIP" does not support resuming

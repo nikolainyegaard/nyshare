@@ -7,17 +7,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Changed
-- The share password no longer leaves the browser; a token derived from it is sent and verified instead. Shares uploaded before this change still open with their password
-- Complete visual redesign of every page (upload, download, admin, login, error): dark monospace instrument-panel look with self-hosted JetBrains Mono, an ambient accent glow and a sticky translucent top bar
-- Admin dashboard rebuilt: ledger-style stat strip, shares as a dense aligned-column list (created, expiry, size, downloads, uploader IP) with a file detail modal instead of expandable table rows, activity feed rows tinted by event type, toggle switches in the Authentication section, and in-page confirmation dialogs instead of browser confirm prompts
-- Admin panels show loading placeholders until the first data arrives
-
-### Fixed
-- Share detail and preview modals are centered in the viewport (they rendered pinned to the top-left corner)
-- Spacing restored between upload page sections: the success box, the progress row and the files/settings columns sat directly on top of each other, the upload button touched the settings panel, per-file error banners touched the comment field and wrong-password messages touched the button below them
-- Styles written inside Vue components (the small-screen upload tweaks) now load in production; the build emitted them to a CSS file no page ever linked
-
 ### Added
 - End-to-end encryption, toggled next to the password field: files are encrypted in the browser before upload and decrypted in the browser after download, so the server only ever stores ciphertext. Archive download, preview and copy-link are hidden for encrypted shares and admin downloads of them return ciphertext (marked with an e2e badge)
 - Frontend bundle files carry a content hash in their name and cache for a year; styles.css and the favicons are cache-busted per deploy. UI changes now show up immediately even behind a caching CDN like Cloudflare
@@ -39,17 +28,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Admin page auto-refreshes every 30 seconds
 - `PSITRANSFER_TRUST_PROXY=uniquelocal` in docker-compose.yml so logs show real client IPs behind Caddy
 
-### Fixed
-- Archive downloads sent a misspelled `ContentType` header instead of `Content-Type`, so zip/tar.gz responses had no content type
-- One-time files could be skipped during cleanup after a "download all" because the bucket list was modified while being iterated
-- A failed post-download cleanup could crash the server via an unhandled promise rejection
-- Resuming an upload into a locked bucket was not rejected; the lock check read a metadata field that was never written
-- Per-file size display used a wrong field name when an upload finished
-- Offline auto-resume could stop re-attaching after a manual retry
-- Simultaneous file expiries could be delayed by one cleanup cycle because the expiry scan modified the list it was iterating
-- Error page still showed PsiTransfer branding and used FontAwesome icon classes that no longer exist, rendering blank icons
-
 ### Changed
+- The share password no longer leaves the browser; a token derived from it is sent and verified instead. Shares uploaded before this change still open with their password
+- Complete visual redesign of every page (upload, download, admin, login, error): dark monospace instrument-panel look with self-hosted JetBrains Mono, an ambient accent glow and a sticky translucent top bar
+- Admin dashboard rebuilt: ledger-style stat strip, shares as a dense aligned-column list (created, expiry, size, downloads, uploader IP) with a file detail modal instead of expandable table rows, activity feed rows tinted by event type, toggle switches in the Authentication section, and in-page confirmation dialogs instead of browser confirm prompts
+- Admin panels show loading placeholders until the first data arrives
 - Login page redesigned: centered card with app name, subtitle, username/password form, an "or continue with" divider and an OpenID Connect button; each section only shows when its method is configured
 - Admin login now uses constant-time credential comparison, regenerates the session at sign-in, and returns 401 on invalid credentials
 - Access log no longer records static asset requests
@@ -59,6 +42,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Removed
 - Unused dependencies (`common-streams` backend, `uuid` frontend), leftover polyfill files and dead code
+
+### Fixed
+- Share detail and preview modals are centered in the viewport (they rendered pinned to the top-left corner)
+- Spacing restored between upload page sections: the success box, the progress row and the files/settings columns sat directly on top of each other, the upload button touched the settings panel, per-file error banners touched the comment field and wrong-password messages touched the button below them
+- Styles written inside Vue components (the small-screen upload tweaks) now load in production; the build emitted them to a CSS file no page ever linked
+- Archive downloads sent a misspelled `ContentType` header instead of `Content-Type`, so zip/tar.gz responses had no content type
+- One-time files could be skipped during cleanup after a "download all" because the bucket list was modified while being iterated
+- A failed post-download cleanup could crash the server via an unhandled promise rejection
+- Resuming an upload into a locked bucket was not rejected; the lock check read a metadata field that was never written
+- Per-file size display used a wrong field name when an upload finished
+- Offline auto-resume could stop re-attaching after a manual retry
+- Simultaneous file expiries could be delayed by one cleanup cycle because the expiry scan modified the list it was iterating
+- Error page still showed PsiTransfer branding and used FontAwesome icon classes that no longer exist, rendering blank icons
 
 ## [0.1.2] - 2026-06-03
 
