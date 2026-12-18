@@ -56,4 +56,11 @@ module.exports = {
     "4838400": "8 Weeks"
   },
   uploadPassword: "Password for uploading",
+  shareCode: "Share code",
+  copyShareCode: "Copy code",
+  openShare: "Open a share",
+  openShareHint: "Got a share code? Type or paste it to open the share.",
+  open: "Open",
+  shareCodeNotFound: "No share with that code. It may have expired.",
+  shareCodeCheckFailed: "Could not check the code. Try again.",
 }

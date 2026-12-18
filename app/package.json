@@ -13,6 +13,7 @@
     "@nuintun/qrcode": "^5.0.2",
     "drag-drop": "^7.2.0",
     "oh-vue-icons": "^1.0.0-rc3",
+    "reka-ui": "^2.12.0",
     "tus-js-client": "^4.3.1",
     "vue": "^3.5.0",
     "vuex": "^4.1.0"

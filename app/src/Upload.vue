@@ -60,6 +60,16 @@
         h3.text-success
           icon.fa-fw(name="fa-check")
           |  {{ $root.lang.uploadCompleted }}
+        .share-code-result(v-if="sid")
+          span.title {{ $root.lang.shareCode }}
+          .share-code-row
+            share-code(readonly, large, :code="sid")
+            clipboard.btn.btn-default(
+              :value="sid.toUpperCase()",
+              :title="$root.lang.copyShareCode",
+              tabindex="0"
+            )
+              template(#text)  {{ $root.lang.copyShareCode }}
         div.share-link
           span.title {{ $root.lang.downloadLink }}:
           |
@@ -84,6 +94,24 @@
             button#uploadRetryBtn.btn.btn-lg.btn-success(@click="$store.dispatch('upload/upload')")
               icon.fa-fw(name="fa-upload")
               |  {{ $root.lang.retry }}
+    //- Outside the upload password gate on purpose: receiving needs no upload rights
+    .panel.panel-default.code-entry(v-if="state === 'new' && $root.lang.openShare")
+      .panel-heading
+        strong {{ $root.lang.openShare }}
+      .panel-body
+        p.text-muted {{ $root.lang.openShareHint }}
+        form.code-entry-form(@submit.prevent="openShare(enteredCode)")
+          share-code(
+            ref="codeEntry",
+            :invalid="!!codeError",
+            :disabled="codeChecking",
+            @complete="onCodeComplete",
+            @change="onCodeChange"
+          )
+          button.btn.btn-primary(type="submit", :disabled="!enteredCode || codeChecking")
+            icon.fa-fw(:name="codeChecking ? 'fa-spinner' : 'fa-arrow-right'", :animation="codeChecking ? 'spin' : undefined")
+            |  {{ $root.lang.open }}
+        p.text-danger(v-if="codeError", role="alert") {{ codeError }}
 </template>
 
 <script>
@@ -93,6 +121,7 @@
   import Settings from './Upload/Settings.vue';
   import Files from './Upload/Files.vue';
   import Clipboard from './common/Clipboard.vue'
+  import ShareCode from './common/ShareCode.vue'
   import { humanFileSize } from "./common/util";
 
   export default {
@@ -101,12 +130,16 @@
       Settings,
       Files,
       Clipboard,
+      ShareCode,
     },
 
     data() {
       return {
         uploadPassword: '',
         uploadPasswordWrong: null,
+        enteredCode: '',
+        codeError: '',
+        codeChecking: false,
       }
     },
 
@@ -172,6 +205,33 @@
         const byteArray = new Uint8Array(byteNumbers);
         const file = new Blob([byteArray], { type: 'image/gif;base64' });
         window.open(URL.createObjectURL(file));
+      },
+      onCodeComplete(code) {
+        this.enteredCode = code;
+        this.openShare(code);
+      },
+      onCodeChange() {
+        this.enteredCode = '';
+        this.codeError = '';
+      },
+      // Checks the code against the share's metadata endpoint before leaving
+      // the page: 200 is an open share, 401 one with a password; both exist
+      async openShare(code) {
+        const sid = (code || '').toLowerCase();
+        if (!sid || this.codeChecking) return;
+        this.codeChecking = true;
+        this.codeError = '';
+        try {
+          const res = await fetch(encodeURIComponent(sid) + '.json', { cache: 'no-store' });
+          if (res.status === 200 || res.status === 401) {
+            document.location.href = document.head.getElementsByTagName('base')[0].href + encodeURIComponent(sid);
+            return;
+          }
+          this.codeError = this.$root.lang.shareCodeNotFound;
+        } catch (e) {
+          this.codeError = this.$root.lang.shareCodeCheckFailed;
+        }
+        this.codeChecking = false;
       },
       humanFileSize
     }

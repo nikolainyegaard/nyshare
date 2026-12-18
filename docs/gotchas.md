@@ -58,7 +58,19 @@ The lock flag is stored as `buckedLocked` (upstream misspelling of "bucketLocked
 
 ## SID alphabet
 
-Share link IDs use a custom 30-char alphabet (`abcdefghjkmnpqrstvwxyz23456789`) rather than hex, to avoid visually ambiguous characters (0/o, 1/i/l). Generated in `app/src/Upload/store/upload.js`. Server-side validation (`lib/utils.js` `isSafeBucketFid`) does not restrict the character set beyond safe-basename checks, so no server change was needed.
+Share link IDs use a custom 30-char alphabet (`abcdefghjkmnpqrstvwxyz23456789`) rather than hex, to avoid visually ambiguous characters (0/o, 1/i/l). Defined in `app/src/common/shareCode.js` (shared with the code boxes), generated in `app/src/Upload/store/upload.js`. Server-side validation (`lib/utils.js` `isSafeBucketFid`) does not restrict the character set beyond safe-basename checks, so no server change was needed.
+
+## Share codes: uppercase on screen, lowercase on disk
+
+The share code is the sid itself; there is no separate code. Generated sids are lowercase and the share directories on disk are named by them. The UI only displays codes in capitals (CSS `text-transform`, in both the entry boxes and the read-only display) and lowercases a code before using it. The SID alphabet has no o/0, i/l/1 or u, so the capitals have no look-alikes.
+
+URLs are case-insensitive through one backend rule: `GET /:sid` redirects to the lowercase sid when the exact sid is unknown but the lowercase one exists. Nothing else on the server knows about case. The `.json`, `/files/` and archive routes still need the exact sid; every link the app generates is lowercase, so only hand-typed URLs reach the redirect.
+
+The "Open a share" panel checks a code with `GET /<code>.json` before navigating: 200 means an open share, 401 a password-protected one, 404 no share. It is placed outside the upload-password gate so someone without upload rights can still open a share.
+
+The entry boxes are Reka UI's `PinInput` (`app/src/common/ShareCode.vue`). Two things are deliberate: `otp` mode is off, because it sets `autocomplete="one-time-code"` and phones would offer SMS codes; and a capture-phase paste handler runs before Reka's own, because Reka spreads the first N pasted characters across the boxes and a pasted share link would become `https:/`. `extractCode()` in `common/shareCode.js` takes the last path segment instead.
+
+The boxes assume generated codes: `SID_LENGTH` (7) boxes. Upstream's `?sid=` parameter on the upload page can still create a share with any id, which the read-only display handles but the entry boxes cannot take, and an id with capitals would not be found by the lowercasing lookup.
 
 ## Vue 3 migration
 

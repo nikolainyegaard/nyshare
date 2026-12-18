@@ -827,6 +827,47 @@ svg.fa-icon[style*="animation"], .spin svg.fa-icon { animation: spin 0.8s linear
 .share-link .title { color: var(--muted); margin-right: 6px; font-size: 12px; }
 .share-link a { color: var(--accent); text-decoration: underline dotted; text-underline-offset: 3px; }
 
+/* Share codes: one box per character. Codes are stored lowercase and only
+   displayed uppercase, so text-transform does the work in both the entry
+   boxes and the read-only display. */
+.share-code { display: inline-flex; gap: 8px; flex-wrap: wrap; }
+.share-code-box {
+  width: 42px;
+  height: 50px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 600;
+  text-transform: uppercase;
+  caret-color: var(--accent);
+  outline: none;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+input.share-code-box:focus { border-color: var(--accent); background: var(--accent-bg); }
+input.share-code-box:disabled { opacity: .55; }
+.share-code[data-invalid] .share-code-box { border-color: var(--red); }
+.share-code--large .share-code-box { width: 52px; height: 64px; font-size: 28px; }
+
+.share-code-result { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.share-code-result .title { color: var(--muted); font-size: 12px; }
+.share-code-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+.code-entry-form { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+@media all and (max-width: 500px) {
+  .share-code { gap: 5px; }
+  .share-code-box { width: 36px; height: 44px; font-size: 18px; }
+  .share-code--large .share-code-box { width: 38px; height: 48px; font-size: 22px; }
+}
+
 .empty-files-big-plus {
   text-align: center;
   padding: 40px 16px;

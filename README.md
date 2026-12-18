@@ -8,6 +8,7 @@ Drop files on the page, get a short share link, send it. Files expire on a sched
 
 - Resumable uploads (tus.io), drag and drop, per-file comments and live upload speed
 - Short unambiguous share links (7 chars, no 0/o or 1/i/l lookalikes)
+- Share codes: the upload page shows the code in large boxes, and anyone can type or paste a code (or a full link) on the front page to open a share. Codes are case-insensitive, in the boxes and in the URL
 - Retention from 1 hour to 8 weeks, plus one-time downloads
 - Optional password protection per share; the password never leaves the browser, only a derived token does
 - Optional end-to-end encryption per share: files are encrypted in the browser before upload and decrypted in the browser after download, the server only ever holds ciphertext

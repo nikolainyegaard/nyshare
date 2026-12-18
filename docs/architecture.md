@@ -40,7 +40,7 @@ nyshare/
 │   │   ├── icons.js      oh-vue-icons registration
 │   │   ├── Upload/       Files.vue, Settings.vue, Vuex store modules
 │   │   ├── Download/     PreviewModal.vue, saveStream.js (page side of sw.js)
-│   │   └── common/       Clipboard, FileIcon, Modal, util.js, crypto.js (key derivation, chunked AES-GCM)
+│   │   └── common/       Clipboard, FileIcon, Modal, ShareCode (code boxes), util.js, shareCode.js (code alphabet, link parsing), crypto.js (key derivation, chunked AES-GCM)
 │   └── vite.config.js
 ├── tests/                unit/, integration/, e2e/, smoke-admin.js (manual auth smoke test)
 ├── scripts/              upstream helper scripts (bundle, browserstack, traffic limit); unused
@@ -61,6 +61,7 @@ nyshare/
 | Frontend build | Vite 8 (Rolldown) | Replaced Webpack 5; faster dev server and simpler config |
 | State management | Vuex 4 | Vuex 4 is backwards-compatible with Vuex 3 API |
 | Icons | oh-vue-icons | Drop-in Vue 3 replacement for vue-awesome; same `name` prop API |
+| Share code boxes | Reka UI `PinInput` | Headless, so it takes the design system's styling; handles typing, backspace, arrow keys and paste |
 | File upload protocol | tus.io | Resumable uploads, built into upstream |
 | Password hashing | @node-rs/argon2 | Admin credentials and share passwords |
 | Container base | node:26-alpine | Small image; tzdata added for correct log timestamps |
@@ -75,7 +76,7 @@ Mostly upstream, plus fork additions for the admin dashboard. All paths are rela
 | GET | `/config.json` | Frontend config (retentions, limits, flags) |
 | GET | `/lang.json` | Active locale strings |
 | POST/PATCH/HEAD | `/files/...` | tus upload protocol: create bucket, upload chunks, resume. `PATCH /files/:sid?lock=yes` locks a bucket. Guarded by `x-passwd` when `uploadPass` is set |
-| GET | `/:sid` | Download page |
+| GET | `/:sid` | Download page. A code with capitals redirects (302) to its lowercase form when that share exists |
 | GET | `/:sid.json` | Bucket metadata and file list; share password checked via the `x-download-pass` header (new uploads send a token derived from the password, see gotchas) |
 | GET | `/files/:sid++:key` | Download a single file; one-time files are removed afterwards |
 | GET | `/files/:sid++:token.zip` | Download all as ZIP |

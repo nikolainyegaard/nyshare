@@ -1,13 +1,10 @@
 import * as tus from "tus-js-client";
 import { humanFileSize } from '../../common/util';
 import { deriveKeys, randomIv, hex, encryptingReader, CIPHER_CHUNK } from '../../common/crypto';
+import { SID_ALPHABET, SID_LENGTH } from '../../common/shareCode';
 
 let onOnlineHandler = null;
 let onOnlineHandlerAttached = false;
-
-// Unambiguous alphabet: lowercase letters and digits, excluding o/0/i/l/1
-const SID_ALPHABET = 'abcdefghjkmnpqrstvwxyz23456789';
-const SID_LENGTH = 7;
 
 function randomSid() {
   try {

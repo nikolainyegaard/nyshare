@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- Share codes: after an upload the share code is shown in large boxes with a copy button, and the front page has an "Open a share" panel where anyone can type or paste a code (or a full share link) to open it. Codes display in capitals and work in any case, including in the URL
 - End-to-end encryption, toggled next to the password field: files are encrypted in the browser before upload and decrypted in the browser after download, so the server only ever stores ciphertext. Archive download, preview and copy-link are hidden for encrypted shares and admin downloads of them return ciphertext (marked with an e2e badge)
 - Frontend bundle files carry a content hash in their name and cache for a year; styles.css and the favicons are cache-busted per deploy. UI changes now show up immediately even behind a caching CDN like Cloudflare
 - Download history in the admin share modal: every download and archive download of the share with file name, client IP, user agent and time, sourced from the activity log
