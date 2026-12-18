@@ -8,7 +8,7 @@ import { httpGet } from './common/util'
 const app = createApp({
   data() {
     return {
-      baseURI: document.head.getElementsByTagName('base')[0].href.replace(/\/$/),
+      baseURI: document.head.getElementsByTagName('base')[0].href.replace(/\/$/, ''),
       lang: {},
     }
   },

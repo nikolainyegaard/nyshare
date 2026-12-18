@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Unused dependencies (`common-streams` backend, `uuid` frontend), leftover polyfill files and dead code
 
 ### Fixed
+- "New upload" on the download page sent you to a broken address (the site URL with "undefined" appended) instead of the upload page
 - Share detail and preview modals are centered in the viewport (they rendered pinned to the top-left corner)
 - Spacing restored between upload page sections: the success box, the progress row and the files/settings columns sat directly on top of each other, the upload button touched the settings panel, per-file error banners touched the comment field and wrong-password messages touched the button below them
 - Styles written inside Vue components (the small-screen upload tweaks) now load in production; the build emitted them to a CSS file no page ever linked
