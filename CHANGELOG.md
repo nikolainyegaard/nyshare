@@ -57,6 +57,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Simultaneous file expiries could be delayed by one cleanup cycle because the expiry scan modified the list it was iterating
 - Error page still showed PsiTransfer branding and used FontAwesome icon classes that no longer exist, rendering blank icons
 
+### Security
+- Dependencies updated to patched versions, including Express, axios, compression, body-parser, morgan and proxy-addr (IP spoofing behind a trusted proxy subnet)
+
 ## [0.1.2] - 2026-06-03
 
 ### Changed
